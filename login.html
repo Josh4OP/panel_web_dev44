@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Panel Admin — Iniciar sesión</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #0d0f14;
+      --panel:     #13161e;
+      --border:    #1f2433;
+      --accent:    #4f8ef7;
+      --accent-dim:#1e3a6e;
+      --text:      #e8eaf0;
+      --muted:     #6b7280;
+      --error:     #f87171;
+      --success:   #34d399;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Background grid */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(var(--border) 1px, transparent 1px),
+        linear-gradient(90deg, var(--border) 1px, transparent 1px);
+      background-size: 48px 48px;
+      opacity: 0.35;
+      z-index: 0;
+    }
+
+    /* Glow blob */
+    body::after {
+      content: '';
+      position: fixed;
+      top: -120px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 600px;
+      height: 400px;
+      background: radial-gradient(ellipse, #1a3a7a55 0%, transparent 70%);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .card {
+      position: relative;
+      z-index: 1;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 48px 44px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 32px 80px rgba(0,0,0,0.5), 0 0 0 1px #ffffff08 inset;
+      animation: slideUp 0.5s cubic-bezier(.16,1,.3,1) both;
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 36px;
+    }
+
+    .logo-icon {
+      width: 36px;
+      height: 36px;
+      background: var(--accent);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+
+    .logo-text {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.25rem;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    h1 {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.75rem;
+      font-weight: 400;
+      letter-spacing: -0.03em;
+      margin-bottom: 6px;
+    }
+
+    .subtitulo {
+      font-size: 0.875rem;
+      color: var(--muted);
+      margin-bottom: 32px;
+    }
+
+    .campo {
+      margin-bottom: 18px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 8px;
+    }
+
+    input {
+      width: 100%;
+      background: #0d0f14;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.9rem;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-dim);
+    }
+
+    input::placeholder { color: #3a4155; }
+
+    .btn {
+      width: 100%;
+      margin-top: 8px;
+      padding: 13px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.15s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn:hover  { opacity: 0.88; }
+    .btn:active { transform: scale(0.98); }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Spinner inside button */
+    .btn .spinner {
+      display: none;
+      width: 16px;
+      height: 16px;
+      border: 2px solid #ffffff55;
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      margin: 0 auto;
+    }
+    .btn.cargando .texto-btn { display: none; }
+    .btn.cargando .spinner   { display: block; }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    #mensaje {
+      margin-top: 16px;
+      font-size: 0.85rem;
+      text-align: center;
+      min-height: 20px;
+      transition: opacity 0.3s;
+    }
+    #mensaje.error   { color: var(--error); }
+    #mensaje.exito   { color: var(--success); }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 24px 0 0;
+    }
+    .divider hr { flex: 1; border: none; border-top: 1px solid var(--border); }
+    .divider span { font-size: 0.75rem; color: var(--muted); }
+
+    .pie {
+      margin-top: 24px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <div class="logo">
+    <div class="logo-icon">🎓</div>
+    <span class="logo-text">Panel Admin</span>
+  </div>
+
+  <h1>Bienvenido</h1>
+  <p class="subtitulo">Inicia sesión para continuar</p>
+
+  <div class="campo">
+    <label for="correo">Correo electrónico</label>
+    <input
+      type="email"
+      id="correo"
+      placeholder="admin@universidad.edu"
+      autocomplete="email"
+    />
+  </div>
+
+  <div class="campo">
+    <label for="password">Contraseña</label>
+    <input
+      type="password"
+      id="password"
+      placeholder="••••••••"
+      autocomplete="current-password"
+    />
+  </div>
+
+  <button class="btn" id="btnLogin" onclick="login()">
+    <span class="texto-btn">Iniciar sesión</span>
+    <div class="spinner"></div>
+  </button>
+
+  <p id="mensaje"></p>
+
+  <div class="divider">
+    <hr/><span>acceso restringido</span><hr/>
+  </div>
+
+  <p class="pie">Solo el administrador puede acceder a este panel.</p>
+</div>
+
+<script>
+  const API_URL = "https://ccu-backend.onrender.com"; // 👈 Cambia si tu API está en otro servidor
+
+  // Permitir Enter para hacer login
+  document.getElementById("password").addEventListener("keydown", e => {
+    if (e.key === "Enter") login();
+  });
+  document.getElementById("correo").addEventListener("keydown", e => {
+    if (e.key === "Enter") login();
+  });
+
+  async function login() {
+    const correo   = document.getElementById("correo").value.trim();
+    const password = document.getElementById("password").value;
+    const btn      = document.getElementById("btnLogin");
+    const msg      = document.getElementById("mensaje");
+
+    // Validación básica
+    if (!correo || !password) {
+      mostrarMensaje("⚠️ Completa todos los campos.", "error");
+      return;
+    }
+
+    // Estado de carga
+    btn.classList.add("cargando");
+    btn.disabled = true;
+    msg.textContent = "";
+    msg.className = "";
+
+    try {
+      const res = await fetch(`${API_URL}/estudiantes/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ correo, password })
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        mostrarMensaje(data.message || "❌ Credenciales incorrectas.", "error");
+        return;
+      }
+
+      // Guarda el token — panel_admin.js lo busca con este nombre exacto
+      localStorage.setItem("access_token", data.access_token);
+
+      mostrarMensaje("✅ Acceso concedido. Redirigiendo...", "exito");
+
+      setTimeout(() => {
+        window.location.href = "panel_admin.html"; // 👈 Ajusta si tu panel tiene otro nombre
+      }, 800);
+
+    } catch (error) {
+      mostrarMensaje("⚠️ No se pudo conectar con el servidor.", "error");
+    } finally {
+      btn.classList.remove("cargando");
+      btn.disabled = false;
+    }
+  }
+
+  function mostrarMensaje(texto, tipo) {
+    const msg = document.getElementById("mensaje");
+    msg.textContent = texto;
+    msg.className = tipo;
+  }
+</script>
+
+</body>
+</html>
